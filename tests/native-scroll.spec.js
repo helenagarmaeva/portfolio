@@ -16,8 +16,8 @@ for (const width of [1440, 390]) {
       await expect(page.locator('html')).not.toHaveClass(/lenis/);
       await expect(page.locator('html')).toHaveCSS('scroll-behavior', 'auto');
       await expect.poll(() => page.locator('[data-reveal]').evaluateAll(els => els.every(el => el.classList.contains('is-visible')))).toBe(true);
-      // Keep the cursor over content: scrolling must not start a zoom or shift.
-      await page.mouse.move(width / 2, 600);
+      // Keep the pointer outside links to measure scroll effects independently of hover.
+      await page.mouse.move(4, 600);
       await page.evaluate(() => scrollTo({ top: 600, behavior: 'instant' }));
       await expect.poll(() => page.locator('[data-reveal]').evaluateAll(els => els.every(el => el.classList.contains('is-instant')))).toBe(true);
       const movement = await page.evaluate(async () => {
@@ -37,7 +37,7 @@ for (const width of [1440, 390]) {
   });
 }
 
-test('WebGL cursor paints only the background and leaves photographs native', async ({ page }) => {
+test('media refraction pauses on scroll and resumes only on pointer movement', async ({ page }) => {
   for (const path of ['index', 'delta']) {
     await page.goto(`./${path}.html`);
     await expect(page.locator('.fluid-background')).toHaveAttribute('data-renderer', 'webgl');
@@ -45,6 +45,8 @@ test('WebGL cursor paints only the background and leaves photographs native', as
     await page.mouse.move(900, 600, { steps: 12 });
     await page.evaluate(() => scrollTo({ top: 500, behavior: 'instant' }));
     await expect(page.locator('.is-distorted, .is-distorted-media')).toHaveCount(0);
-    await expect(page.locator('#portrait')).toHaveCount(path === 'index' ? 1 : 0);
+    await page.mouse.move(910, 610);
+    if (path === 'index') await expect(page.locator('.portrait')).toHaveClass(/is-distorted/);
+    else await expect.poll(() => page.locator('.is-distorted-media').count()).toBeGreaterThan(0);
   }
 });

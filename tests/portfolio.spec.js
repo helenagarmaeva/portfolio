@@ -66,9 +66,9 @@ test('contact arrows, rolling text, email underline and keyboard focus', async (
   }
 });
 
-test('case navigation, scroll reveal and project arrows', async ({ page }) => {
+test('case navigation and hover arrows preserve the static project layout', async ({ page }) => {
   await page.goto('./');
-  await expect(page.locator('.project').first()).toHaveCSS('opacity', '0');
+  await expect(page.locator('.project').first()).toHaveCSS('opacity', '1');
   await page.getByRole('link', { name: 'Перейти к кейсам' }).click();
   await expect(page).toHaveURL(/#cases$/);
   const first = page.locator('.project').first();

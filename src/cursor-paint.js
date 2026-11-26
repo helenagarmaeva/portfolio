@@ -1,3 +1,5 @@
+import { MediaDistortion } from './media-distortion.js';
+
 const TRAIL_VISIBILITY = .42;
 const TRAIL_SATURATION = 1.8;
 const REFRACTION_STRENGTH = .35;
@@ -163,6 +165,7 @@ export class CursorPaint {
     this.momentum = [0, 0];
     this.lastMovement = performance.now();
     this.lastPointerMovement = -Infinity;
+    this.scrolling = false;
     this.destroyed = false;
     this.abort = new AbortController();
 
@@ -175,6 +178,8 @@ export class CursorPaint {
     const options = { passive: true, signal: this.abort.signal };
     window.addEventListener('pointermove', event => {
       if (!this.gl || reducedMotion.matches || event.pointerType === 'touch') return;
+      this.scrolling = false;
+      this.syncPortrait();
       this.pointer = { x: event.clientX / innerWidth, y: 1-event.clientY / innerHeight };
       if (!this.previousPointer) this.previousPointer = { ...this.pointer };
       this.lastMovement = performance.now();
@@ -184,6 +189,16 @@ export class CursorPaint {
     document.documentElement.addEventListener('pointerleave', () => this.resetPointer(), options);
     window.addEventListener('blur', () => this.resetPointer(), options);
     window.addEventListener('resize', () => this.resize(), options);
+    window.addEventListener('scroll', () => {
+      // Keep native media on screen throughout scrolling. Refraction resumes
+      // only after an actual pointer move, never from a scroll or video frame.
+      this.scrolling = true;
+      this.pause();
+      this.clear();
+      this.syncPortrait();
+      this.media?.fallback();
+      this.render();
+    }, { ...options, capture: true });
     document.addEventListener('visibilitychange', () => document.hidden ? this.pause() : this.start(), { signal: this.abort.signal });
     reducedMotion.addEventListener('change', () => {
       this.pause(); this.clear(); this.syncPortrait(); this.start();
@@ -232,8 +247,7 @@ export class CursorPaint {
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([0,0,0,255]));
     this.media?.destroy();
-    // Keep photographs and UI text in the DOM: only the background is painted.
-    this.media = null;
+    this.media = new MediaDistortion(this);
     this.canvas.dataset.renderer = 'webgl';
     document.documentElement.classList.remove('background-fallback');
     this.resize();
@@ -262,7 +276,7 @@ export class CursorPaint {
   }
 
   syncPortrait() {
-    this.portraitActive = Boolean(this.gl && this.portraitReady && this.finePointer.matches && !this.reducedMotion.matches);
+    this.portraitActive = Boolean(this.gl && this.portraitReady && !this.scrolling && this.finePointer.matches && !this.reducedMotion.matches);
     this.portraitFrame?.classList.toggle('is-distorted',this.portraitActive);
     this.canvas.dataset.portrait = this.portraitActive ? 'webgl' : 'image';
   }

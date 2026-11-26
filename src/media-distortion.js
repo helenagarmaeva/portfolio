@@ -83,7 +83,7 @@ export class MediaDistortion {
   }
 
   eligible() {
-    return Boolean(this.paint.gl && this.paint.finePointer.matches && !this.paint.reducedMotion.matches);
+    return Boolean(this.paint.gl && !this.paint.scrolling && this.paint.finePointer.matches && !this.paint.reducedMotion.matches);
   }
 
   visible(item) {

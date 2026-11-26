@@ -73,7 +73,7 @@ const reveals = new ScrollReveals(reducedMotion, {
   selector: '.intro-copy > [data-reveal]:has(#intro-title), .contacts .arrow-link, .scroll-cue',
 });
 
-const fluid = new CursorPaint(document.querySelector('.fluid-background'), { reducedMotion });
+const fluid = new CursorPaint(document.querySelector('.fluid-background'), { reducedMotion, portrait: document.querySelector('#portrait') });
 fluid.start();
 window.addEventListener('pagehide', () => fluid.pause());
 window.addEventListener('pageshow', () => fluid.start());
