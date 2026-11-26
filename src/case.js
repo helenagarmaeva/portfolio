@@ -24,7 +24,7 @@ document.querySelector('.back-to-top').addEventListener('click',event => {
   else window.scrollTo({ top:0, behavior:reducedMotion.matches ? 'instant' : 'smooth' });
 },{ signal:abort.signal });
 
-const reveals = new ScrollReveals(reducedMotion);
+const reveals = new ScrollReveals(reducedMotion, { selector: '.case-back' });
 const fluid = new CursorPaint(document.querySelector('.fluid-background'),{ reducedMotion });
 fluid.start();
 

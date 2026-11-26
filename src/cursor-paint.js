@@ -1,6 +1,6 @@
 import { MediaDistortion } from './media-distortion.js';
 
-const TRAIL_VISIBILITY = .18;
+const TRAIL_VISIBILITY = .23;
 const TRAIL_SATURATION = 1.5;
 const REFRACTION_STRENGTH = .35;
 

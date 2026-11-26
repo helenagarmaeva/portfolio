@@ -2,6 +2,9 @@
 .case-hero { height: 100svh; min-height: 100svh; padding-top: clamp(80px, 10svh, 144px); padding-bottom: 40px; }
 .case-hero .intro-layout { height: 100%; display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: 0; }
 .case-hero .reveal { --reveal-delay: 60ms; }
+/* Keep case text stationary while preserving the reveal's opacity transition. */
+.motion-ready .case-page .reveal-letter,
+.motion-ready .case-page .reveal-line { transform: none; transition: none; }
 .case-back { display: flex; width: fit-content; margin-bottom: 24px; }
 .case-heading { margin-bottom: 32px; }
 .case-title-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px 32px; }

@@ -1,7 +1,7 @@
 // Lusion's reveal rhythm: staggered rotating letters, masked lines, and
 // project covers entering from opposite sides. All text stays accessible.
 export class ScrollReveals {
-  constructor(reducedMotion) {
+  constructor(reducedMotion, { selector = '[data-reveal]' } = {}) {
     this.reducedMotion = reducedMotion;
     this.originals = new Map();
     this.scrambles = new Map();
@@ -9,7 +9,12 @@ export class ScrollReveals {
     this.readyToReveal = false;
     this.abort = new AbortController();
     this.elements = [...document.querySelectorAll('[data-reveal]')];
+    // Only explicitly selected content participates in entrance animations.
+    this.staticElements = this.elements.filter(element => !element.matches(selector));
+    this.staticElements.forEach(element => element.classList.add('is-visible', 'is-instant'));
+    this.elements = this.elements.filter(element => element.matches(selector));
     document.querySelectorAll('h1, h2, .role, .bio p, .project-name, .project-description, .contacts .contact-label, .contacts .roll-label, .scroll-cue .roll-label, [data-reveal-letters], [data-reveal-lines]').forEach(element => {
+      if (!this.elements.some(container => container.contains(element))) return;
       this.originals.set(element, element.textContent.trim());
     });
     this.width = innerWidth;
@@ -232,6 +237,7 @@ export class ScrollReveals {
     for (const project of this.scrambles.keys()) this.stopScramble(project);
     this.originals.forEach((text, element) => { element.textContent = text; });
     this.elements.forEach(element => element.classList.remove('is-instant'));
+    this.staticElements.forEach(element => element.classList.remove('is-visible', 'is-instant'));
     document.documentElement.classList.remove('motion-ready');
   }
 }
