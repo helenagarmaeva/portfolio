@@ -12,14 +12,14 @@ for (const width of [1440, 390]) {
     for (const path of ['index', 'en', 'delta', 'delta-en', 'solok', 'solok-en', 'cosmospray', 'cosmospray-en', 'shelter', 'shelter-en']) {
       await page.goto(`./${path}.html`);
       await page.evaluate(() => document.fonts.ready);
-      await expect(page.locator('html')).toHaveClass(/motion-ready/);
+      await expect(page.locator('html')).not.toHaveClass(/motion-ready/);
       await expect(page.locator('html')).not.toHaveClass(/lenis/);
       await expect(page.locator('html')).toHaveCSS('scroll-behavior', 'auto');
-      await expect.poll(() => page.locator('[data-reveal]:not(.case-reveal-heading)').evaluateAll(els => els.every(el => el.classList.contains('is-visible')))).toBe(true);
+      await expect.poll(() => page.locator('[data-reveal]:not(.case-reveal-heading)').evaluateAll(els => els.every(el => getComputedStyle(el).opacity === '1'))).toBe(true);
       // Keep the pointer outside links to measure scroll effects independently of hover.
       await page.mouse.move(4, 600);
       await page.evaluate(() => scrollTo({ top: 600, behavior: 'instant' }));
-      await expect.poll(() => page.locator('[data-reveal]:not(.case-reveal-heading)').evaluateAll(els => els.every(el => el.classList.contains('is-instant')))).toBe(true);
+      await expect.poll(() => page.locator('[data-reveal]:not(.case-reveal-heading)').evaluateAll(els => els.every(el => getComputedStyle(el).opacity === '1'))).toBe(true);
       const movement = await page.evaluate(async () => {
         const elements = [...document.querySelectorAll('.portrait, .project-cover, .project-name, .case-media, h1, h2, p')];
         const baseline = elements.map(el => el.getBoundingClientRect().top + scrollY);

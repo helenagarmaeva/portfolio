@@ -1,7 +1,6 @@
 import './style.css';
 import { content } from './content.js';
 import { CursorPaint } from './cursor-paint.js';
-import { ScrollReveals } from './reveals.js';
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 document.querySelector('.scroll-cue').addEventListener('click', event => {
@@ -69,10 +68,6 @@ document.querySelectorAll('[data-project]').forEach((button, index) => {
   linkButton(button, project.url, { external: false });
 });
 
-const reveals = new ScrollReveals(reducedMotion, {
-  selector: '.intro-copy > [data-reveal]:has(#intro-title), .contacts .arrow-link, .scroll-cue',
-});
-
 const fluid = new CursorPaint(document.querySelector('.fluid-background'), { reducedMotion, portrait: document.querySelector('#portrait') });
 fluid.start();
 window.addEventListener('pagehide', () => fluid.pause());
@@ -82,6 +77,5 @@ if (import.meta.hot) {
   import.meta.hot.dispose(() => {
     backToTop.removeEventListener('click', scrollToTop);
     fluid.destroy();
-    reveals.destroy();
   });
 }
