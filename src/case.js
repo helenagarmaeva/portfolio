@@ -1,27 +1,14 @@
 import './style.css';
 import './case.css';
-import 'lenis/dist/lenis.css';
-import Lenis from 'lenis';
 import { CursorPaint } from './cursor-paint.js';
 import { ScrollReveals } from './reveals.js';
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
 const abort = new AbortController();
-let smoothScroll;
-function setupScrolling() {
-  smoothScroll?.destroy();
-  smoothScroll = !reducedMotion.matches && finePointer.matches
-    ? new Lenis({ autoRaf:true, smoothWheel:true, syncTouch:false, lerp:.085, wheelMultiplier:.9 })
-    : null;
-}
-setupScrolling();
-finePointer.addEventListener('change',setupScrolling,{ signal:abort.signal });
-reducedMotion.addEventListener('change',setupScrolling,{ signal:abort.signal });
 document.querySelector('.back-to-top').addEventListener('click',event => {
   event.preventDefault();
-  if (smoothScroll) smoothScroll.scrollTo(0,{ duration:1.3 });
-  else window.scrollTo({ top:0, behavior:reducedMotion.matches ? 'instant' : 'smooth' });
+  window.scrollTo({ top:0, behavior:'instant' });
 },{ signal:abort.signal });
 
 const reveals = new ScrollReveals(reducedMotion, { selector: '.case-back' });
@@ -103,5 +90,5 @@ window.addEventListener('pageshow',() => { updateAllPlayback(); fluid.start(); }
 if (import.meta.hot) import.meta.hot.dispose(() => {
   abort.abort(); mediaObserver.disconnect();
   animations.forEach(item => item.video.pause());
-  fluid.destroy(); reveals.destroy(); smoothScroll?.destroy();
+  fluid.destroy(); reveals.destroy();
 });

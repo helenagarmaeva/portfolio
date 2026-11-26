@@ -1,42 +1,20 @@
 import './style.css';
-import 'lenis/dist/lenis.css';
-import Lenis from 'lenis';
 import { content } from './content.js';
 import { CursorPaint } from './cursor-paint.js';
 import { ScrollReveals } from './reveals.js';
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
-let smoothScroll;
-
-function setupScrolling() {
-  smoothScroll?.destroy();
-  smoothScroll = null;
-  if (!finePointer.matches || reducedMotion.matches) return;
-  smoothScroll = new Lenis({
-    autoRaf: true,
-    smoothWheel: true,
-    syncTouch: false,
-    lerp: .085,
-    wheelMultiplier: .9,
-  });
-}
-setupScrolling();
-finePointer.addEventListener('change', setupScrolling);
-reducedMotion.addEventListener('change', setupScrolling);
 document.querySelector('.scroll-cue').addEventListener('click', event => {
   event.preventDefault();
   if (location.hash !== '#cases') history.pushState(null, '', '#cases');
   const section = document.querySelector('#cases');
   const top = Math.round(section.getBoundingClientRect().top + scrollY);
-  if (smoothScroll) smoothScroll.scrollTo(top, { duration: 1.3 });
-  else window.scrollTo({ top, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+  window.scrollTo({ top, behavior: 'instant' });
 });
 const backToTop = document.querySelector('.back-to-top');
 function scrollToTop(event) {
   event.preventDefault();
-  if (smoothScroll) smoothScroll.scrollTo(0, { duration: 1.3 });
-  else window.scrollTo({ top: 0, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+  window.scrollTo({ top: 0, behavior: 'instant' });
 }
 backToTop.addEventListener('click', scrollToTop);
 
@@ -95,7 +73,7 @@ const reveals = new ScrollReveals(reducedMotion, {
   selector: '.intro-copy > [data-reveal]:has(#intro-title), .contacts .arrow-link, .scroll-cue',
 });
 
-const fluid = new CursorPaint(document.querySelector('.fluid-background'), { reducedMotion, portrait: document.querySelector('#portrait') });
+const fluid = new CursorPaint(document.querySelector('.fluid-background'), { reducedMotion });
 fluid.start();
 window.addEventListener('pagehide', () => fluid.pause());
 window.addEventListener('pageshow', () => fluid.start());
@@ -105,6 +83,5 @@ if (import.meta.hot) {
     backToTop.removeEventListener('click', scrollToTop);
     fluid.destroy();
     reveals.destroy();
-    smoothScroll?.destroy();
   });
 }

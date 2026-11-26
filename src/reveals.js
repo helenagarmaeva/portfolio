@@ -18,21 +18,14 @@ export class ScrollReveals {
       this.originals.set(element, element.textContent.trim());
     });
     this.width = innerWidth;
-    this.scrollPosition = scrollY;
-    this.direction = 1;
     const options = { signal: this.abort.signal };
     window.addEventListener('scroll', () => {
-      if (scrollY === this.scrollPosition) return;
-      this.direction = scrollY > this.scrollPosition ? 1 : -1;
-      this.scrollPosition = scrollY;
-      if (this.direction < 0) {
-        // Finish any running reveal as soon as scrolling reverses.
-        this.elements.forEach(element => {
-          if (!element.classList.contains('is-visible')) return;
-          element.classList.add('is-instant');
-          if (element.matches('.project')) this.stopScramble(element);
-        });
-      }
+      // Entrance motion belongs to the initial view, never to scrolling.
+      this.elements.forEach(element => {
+        this.revealed.add(element);
+        element.classList.add('is-visible', 'is-instant');
+        if (element.matches('.project')) this.stopScramble(element);
+      });
     }, { ...options, passive: true });
     reducedMotion.addEventListener('change', () => this.setup(), options);
     window.addEventListener('resize', () => {
@@ -215,18 +208,13 @@ export class ScrollReveals {
     document.documentElement.classList.add('motion-ready');
     if (cue) void cue.offsetWidth;
     if (!this.readyToReveal) return;
-    this.observer = new IntersectionObserver(entries => {
-      for (const entry of entries) {
-        const element = entry.target;
-        if (!entry.isIntersecting || this.revealed.has(element)) continue;
-        this.revealed.add(element);
-        element.classList.toggle('is-instant',this.direction<0);
-        element.classList.add('is-visible');
-        if (element.matches('.project') && this.direction>0) this.scramble(element);
-        this.observer.unobserve(element);
-      }
-    }, { threshold: [0, .12], rootMargin: '0px 0px -20px 0px' });
-    this.elements.filter(element => !this.revealed.has(element)).forEach(element => this.observer.observe(element));
+    for (const element of this.elements) {
+      const rect = element.getBoundingClientRect();
+      // Content below the fold is already settled before it is scrolled into view.
+      if (rect.top >= innerHeight || rect.bottom <= 0) element.classList.add('is-instant');
+      this.revealed.add(element);
+      element.classList.add('is-visible');
+    }
   }
 
   destroy() {

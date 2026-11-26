@@ -63,11 +63,11 @@
 .case-link svg { position: absolute; left: 0; top: 50%; width: 20px; height: 20px; opacity: 0; transform: translate(-16px, -50%) rotate(180deg); transition: transform .55s var(--ease), opacity .35s ease; }
 .case-link:is(:hover, :focus-visible) { color: #fff; }
 .case-link:is(:hover, :focus-visible) svg { opacity: 1; transform: translate(0, -50%) rotate(180deg); }
-.case-link:is(:hover, :focus-visible) .case-link-label { transform: translateX(32px); }
+.case-link:is(:hover, :focus-visible) .case-link-label { transform: none; }
 .case-link--next { padding: 6px 0 6px 32px; text-align: right; }
 .case-link--next svg { left: auto; right: 0; transform: translate(16px, -50%); }
 .case-link--next:is(:hover, :focus-visible) svg { transform: translate(0, -50%); }
-.case-link--next:is(:hover, :focus-visible) .case-link-label { transform: translateX(-32px); }
+.case-link--next:is(:hover, :focus-visible) .case-link-label { transform: none; }
 .case-page .language-button { min-width: 3ch; text-align: center; }
 @media (max-width: 1279px) {
   .case-container { padding-inline: clamp(24px, calc((100vw - 800px) / 2), 240px); }

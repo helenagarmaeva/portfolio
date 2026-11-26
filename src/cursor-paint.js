@@ -1,7 +1,5 @@
-import { MediaDistortion } from './media-distortion.js';
-
-const TRAIL_VISIBILITY = .23;
-const TRAIL_SATURATION = 1.5;
+const TRAIL_VISIBILITY = .42;
+const TRAIL_SATURATION = 1.8;
 const REFRACTION_STRENGTH = .35;
 
 const vertex = `#version 300 es
@@ -186,13 +184,6 @@ export class CursorPaint {
     document.documentElement.addEventListener('pointerleave', () => this.resetPointer(), options);
     window.addEventListener('blur', () => this.resetPointer(), options);
     window.addEventListener('resize', () => this.resize(), options);
-    window.addEventListener('scroll', () => {
-      // The shared canvas is fixed; media must follow its DOM frame,
-      // including while the cursor is idle and during reveal transitions.
-      if (!this.gl) return;
-      this.lastMovement = performance.now();
-      this.start();
-    }, { ...options, capture:true });
     document.addEventListener('visibilitychange', () => document.hidden ? this.pause() : this.start(), { signal: this.abort.signal });
     reducedMotion.addEventListener('change', () => {
       this.pause(); this.clear(); this.syncPortrait(); this.start();
@@ -241,7 +232,8 @@ export class CursorPaint {
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([0,0,0,255]));
     this.media?.destroy();
-    this.media = new MediaDistortion(this);
+    // Keep photographs and UI text in the DOM: only the background is painted.
+    this.media = null;
     this.canvas.dataset.renderer = 'webgl';
     document.documentElement.classList.remove('background-fallback');
     this.resize();

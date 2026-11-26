@@ -44,16 +44,6 @@ track.addEventListener('keydown',event => {
   event.preventDefault();
   goTo(destinations[event.key]);
 },options);
-// Vertical wheels can browse the calendar too. At either end normal page
-// scrolling resumes; trackpads and touch retain native horizontal scrolling.
-track.addEventListener('wheel',event => {
-  if (event.ctrlKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
-  const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? track.clientWidth : 1);
-  const max = track.scrollWidth - track.clientWidth;
-  if ((delta < 0 && track.scrollLeft <= 1) || (delta > 0 && track.scrollLeft >= max - 1)) return;
-  event.preventDefault();
-  track.scrollBy({ left:delta, behavior:'instant' });
-},{ ...options, passive:false });
 // Touch uses native momentum and snapping; mouse users can also grab a card.
 track.addEventListener('pointerdown',event => {
   if (event.pointerType !== 'mouse' || event.button !== 0) return;
