@@ -2,9 +2,14 @@
 .case-hero { height: 100svh; min-height: 100svh; padding-top: clamp(80px, 10svh, 144px); padding-bottom: 40px; }
 .case-hero .intro-layout { height: 100%; display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: 0; }
 .case-hero .reveal { --reveal-delay: 60ms; }
-/* Keep case text stationary while preserving the reveal's opacity transition. */
-.motion-ready .case-page .reveal-letter,
+/* Ordinary case copy remains static; headings reveal independently. */
+.motion-ready .case-page .case-back .reveal-letter,
 .motion-ready .case-page .reveal-line { transform: none; transition: none; }
+.motion-ready .case-page .case-reveal-heading .reveal-letter { transition: transform .667s var(--ease); transition-delay: calc(var(--reveal-delay, 0ms) + var(--letter-delay, 0ms)); }
+.motion-ready .case-page .case-reveal-heading:not(.is-visible) .reveal-letter { transform: translate3d(0, 1.1em, 0) rotate(10deg); transition: none; }
+.motion-ready .case-page .case-reveal-heading.is-visible .reveal-letter { transform: translate3d(0, 0, 0); }
+.motion-ready .case-page .case-reveal-heading.is-instant .reveal-letter { transition: none; }
+
 .case-back { display: flex; width: fit-content; margin-bottom: 24px; }
 .case-heading { margin-bottom: 32px; }
 .case-title-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px 32px; }

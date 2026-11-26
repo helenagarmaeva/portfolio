@@ -11,7 +11,15 @@ document.querySelector('.back-to-top').addEventListener('click',event => {
   window.scrollTo({ top:0, behavior:'instant' });
 },{ signal:abort.signal });
 
-const reveals = new ScrollReveals(reducedMotion, { selector: '.case-back' });
+document.querySelectorAll('.case-page h1, .case-page h2, .case-page h3').forEach(heading => {
+  heading.classList.add('reveal', 'case-reveal-heading');
+  heading.dataset.reveal = '';
+  heading.dataset.revealLetters = '';
+});
+const reveals = new ScrollReveals(reducedMotion, {
+  selector: '.case-back, .case-reveal-heading',
+  viewportSelector: '.case-reveal-heading',
+});
 const fluid = new CursorPaint(document.querySelector('.fluid-background'),{ reducedMotion });
 fluid.start();
 

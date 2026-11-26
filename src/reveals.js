@@ -1,8 +1,9 @@
 // Lusion's reveal rhythm: staggered rotating letters, masked lines, and
 // project covers entering from opposite sides. All text stays accessible.
 export class ScrollReveals {
-  constructor(reducedMotion, { selector = '[data-reveal]' } = {}) {
+  constructor(reducedMotion, { selector = '[data-reveal]', viewportSelector = '' } = {}) {
     this.reducedMotion = reducedMotion;
+    this.viewportSelector = viewportSelector;
     this.originals = new Map();
     this.scrambles = new Map();
     this.revealed = new Set();
@@ -20,8 +21,9 @@ export class ScrollReveals {
     this.width = innerWidth;
     const options = { signal: this.abort.signal };
     window.addEventListener('scroll', () => {
-      // Entrance motion belongs to the initial view, never to scrolling.
+      // Only opted-in headings can reveal on scroll; other motion is load-only.
       this.elements.forEach(element => {
+        if (this.viewportSelector && element.matches(this.viewportSelector)) return;
         this.revealed.add(element);
         element.classList.add('is-visible', 'is-instant');
         if (element.matches('.project')) this.stopScramble(element);
@@ -208,7 +210,21 @@ export class ScrollReveals {
     document.documentElement.classList.add('motion-ready');
     if (cue) void cue.offsetWidth;
     if (!this.readyToReveal) return;
+    if (this.viewportSelector) {
+      this.observer = new IntersectionObserver(entries => {
+        for (const { target: element, isIntersecting } of entries) {
+          if (!isIntersecting || this.revealed.has(element)) continue;
+          this.revealed.add(element);
+          element.classList.add('is-visible');
+          this.observer.unobserve(element);
+        }
+      }, { rootMargin: '0px 0px -20px 0px', threshold: 0 });
+    }
     for (const element of this.elements) {
+      if (this.viewportSelector && element.matches(this.viewportSelector)) {
+        if (!this.revealed.has(element)) this.observer.observe(element);
+        continue;
+      }
       const rect = element.getBoundingClientRect();
       // Content below the fold is already settled before it is scrolled into view.
       if (rect.top >= innerHeight || rect.bottom <= 0) element.classList.add('is-instant');
